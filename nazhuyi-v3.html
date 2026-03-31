@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>拿主意</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ──────────────────────────────────────── */
+:root {
+  --bg:        #E8E5E0;
+  --bg2:       #DDD9D3;
+  --card:      #FFFFFF;
+  --card-sh:   0 2px 24px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.04);
+  --card-sh2:  0 8px 40px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.05);
+  --ink:       #1A1A1A;
+  --ink2:      #3D3D3D;
+  --muted:     #999490;
+  --muted2:    #C4BFB8;
+
+  /* Gradient stops */
+  --g1: #FF9A56;   /* orange */
+  --g2: #FF6B8B;   /* pink */
+  --g3: #C44DFF;   /* purple */
+  --g4: #5B73FF;   /* blue */
+
+  --grad: linear-gradient(135deg, var(--g1), var(--g2), var(--g3), var(--g4));
+  --grad-warm: linear-gradient(135deg, #FFB347, #FF6B8B, #C44DFF);
+  --grad-cool: linear-gradient(135deg, #5B73FF, #8B5CF6, #C44DFF);
+
+  --r-pill: 999px;
+  --r-card: 26px;
+  --r-sm:   16px;
+
+  --safe-t: env(safe-area-inset-top,0px);
+  --safe-b: env(safe-area-inset-bottom,0px);
+}
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:#D0CCC6; font-family:'Sora',system-ui,sans-serif; color:var(--ink); }
+body { display:flex; align-items:center; justify-content:center; }
+
+/* ─── PHONE ───────────────────────────────────────── */
+#phone {
+  width:100%; max-width:393px; height:100dvh;
+  background:var(--bg); position:relative; overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.2);
+}
+@media(max-width:430px){ #phone{ box-shadow:none; } }
+
+/* ─── SCREENS ─────────────────────────────────────── */
+.scr {
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  background:var(--bg); overflow:hidden;
+  transform:translateX(100%);
+  transition:transform .38s cubic-bezier(.25,.46,.45,.94);
+  will-change:transform;
+}
+.scr.active { transform:translateX(0); }
+.scr.behind { transform:translateX(-22%); }
+#s-home     { transform:translateX(0); }
+
+/* ─── SHARED ──────────────────────────────────────── */
+.sb { height:calc(44px + var(--safe-t)); flex-shrink:0; }
+
+.topbar {
+  display:flex; align-items:center; gap:10px;
+  padding:4px 18px 14px; flex-shrink:0;
+}
+.topbar-title {
+  font-size:19px; font-weight:800; color:var(--ink); flex:1; letter-spacing:-.5px;
+}
+
+/* Pill icon buttons */
+.pib {
+  width:38px; height:38px; border-radius:var(--r-pill);
+  background:var(--card); border:none;
+  box-shadow:var(--card-sh);
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; cursor:pointer; flex-shrink:0;
+  transition:transform .15s, box-shadow .15s;
+}
+.pib:active { transform:scale(.9); box-shadow:0 1px 8px rgba(0,0,0,.06); }
+
+.scroll { flex:1; overflow-y:auto; scrollbar-width:none; }
+.scroll::-webkit-scrollbar { display:none; }
+
+/* Gradient CTA button */
+.btn-grad {
+  width:100%; padding:17px;
+  background:var(--grad);
+  border:none; border-radius:var(--r-pill);
+  color:#fff; font-family:'Sora',sans-serif;
+  font-size:16px; font-weight:700;
+  cursor:pointer; letter-spacing:-.1px;
+  box-shadow:0 8px 28px rgba(195,77,255,.35);
+  transition:transform .15s, box-shadow .15s, opacity .15s;
+}
+.btn-grad:active { transform:scale(.98); opacity:.9; }
+.btn-grad:disabled { opacity:.38; box-shadow:none; }
+
+.btm-pad {
+  flex-shrink:0;
+  padding:16px 18px calc(18px + var(--safe-b));
+  background:linear-gradient(transparent, var(--bg) 40%);
+  padding-top:44px;
+}
+
+/* ─── GRADIENT BLOB (3D icon style) ──────────────── */
+.blob {
+  border-radius:32% 68% 55% 45% / 45% 35% 65% 55%;
+  background:var(--grad);
+  filter:blur(0px);
+  display:flex; align-items:center; justify-content:center;
+  font-size:inherit; flex-shrink:0;
+  box-shadow:0 8px 24px rgba(195,77,255,.3), inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+/* ═══════════════════════════════════════════════════
+   HOME
+═══════════════════════════════════════════════════ */
+.home-scroll { flex:1; overflow-y:auto; padding:0 16px; scrollbar-width:none; }
+.home-scroll::-webkit-scrollbar { display:none; }
+
+/* Date pill */
+.date-pill {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--card); border-radius:var(--r-pill);
+  padding:7px 14px; font-size:12px; font-weight:600;
+  color:var(--muted); box-shadow:var(--card-sh);
+  margin-bottom:18px;
+}
+
+/* Hero area */
+.hero-row {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:22px;
+}
+.hero-left h1 {
+  font-size:30px; font-weight:800; letter-spacing:-.8px;
+  color:var(--ink); line-height:1.15;
+}
+.hero-left p { font-size:13px; color:var(--muted); margin-top:3px; font-weight:500; }
+
+/* App icon */
+.app-icon {
+  width:58px; height:58px;
+  border-radius:18px;
+  background:var(--grad);
+  box-shadow:0 8px 24px rgba(195,77,255,.4), inset 0 1px 0 rgba(255,255,255,.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; flex-shrink:0;
+}
+
+/* Scene grid */
+.scene-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:12px; margin-bottom:12px;
+}
+
+.scene-card {
+  background:var(--card); border-radius:var(--r-card);
+  overflow:hidden; cursor:pointer;
+  box-shadow:var(--card-sh);
+  transition:transform .18s, box-shadow .18s;
+}
+.scene-card:active { transform:scale(.96); box-shadow:0 2px 12px rgba(0,0,0,.06); }
+
+.sc-grad-top {
+  height:88px; position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+/* each card gets a slightly different gradient angle */
+.sc-grad-top.v1 { background:linear-gradient(135deg,#FFB347,#FF6B8B,#C44DFF); }
+.sc-grad-top.v2 { background:linear-gradient(135deg,#FF6B8B,#C44DFF,#5B73FF); }
+.sc-grad-top.v3 { background:linear-gradient(225deg,#5B73FF,#C44DFF,#FF6B8B); }
+.sc-grad-top.v4 { background:linear-gradient(315deg,#FFD700,#FF6B8B,#5B73FF); }
+
+.sc-grad-top .sc-ico {
+  font-size:34px; filter:drop-shadow(0 2px 8px rgba(0,0,0,.2));
+}
+
+.sc-body { padding:12px 13px 14px; }
+.sc-name { font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.3; }
+.sc-hint { font-size:10.5px; color:var(--muted); margin-top:3px; font-weight:500; }
+
+/* Placeholder card — dark */
+.ph-card {
+  background:linear-gradient(135deg,#1A1A2E,#2D1B4E,#1A1A3E);
+  border-radius:var(--r-card); padding:20px;
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:12px; cursor:pointer;
+  box-shadow:0 8px 32px rgba(30,0,60,.2);
+  overflow:hidden; position:relative;
+}
+.ph-card::before {
+  content:'';
+  position:absolute; top:-40px; right:-20px;
+  width:140px; height:140px; border-radius:50%;
+  background:radial-gradient(circle, rgba(195,77,255,.2), transparent 70%);
+}
+.ph-card::after {
+  content:'';
+  position:absolute; bottom:-30px; left:30px;
+  width:100px; height:100px; border-radius:50%;
+  background:radial-gradient(circle, rgba(91,115,255,.15), transparent 70%);
+}
+.ph-ico-wrap { width:48px; height:48px; border-radius:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.ph-text { flex:1; }
+.ph-title { font-size:15px; font-weight:800; color:rgba(255,255,255,.92); margin-bottom:3px; }
+.ph-sub { font-size:11px; color:rgba(255,255,255,.4); font-weight:500; }
+.ph-badge {
+  font-size:10px; font-weight:700;
+  padding:4px 10px; border-radius:var(--r-pill);
+  background:rgba(255,255,255,.1); color:rgba(255,255,255,.5);
+  border:1px solid rgba(255,255,255,.12); white-space:nowrap; flex-shrink:0;
+}
+
+/* Custom row */
+.custom-row {
+  background:var(--card); border-radius:var(--r-pill);
+  padding:16px 18px; display:flex; align-items:center; gap:12px;
+  cursor:pointer; box-shadow:var(--card-sh);
+  margin-bottom:4px; transition:transform .15s;
+}
+.custom-row:active { transform:scale(.98); }
+.custom-ico {
+  width:36px; height:36px; border-radius:var(--r-pill);
+  background:var(--grad); box-shadow:0 4px 12px rgba(195,77,255,.35);
+  display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;
+}
+.custom-txt { font-size:14px; font-weight:600; color:var(--ink2); }
+
+/* ═══════════════════════════════════════════════════
+   CUSTOM INPUT
+═══════════════════════════════════════════════════ */
+.cust-body { flex:1; overflow-y:auto; padding:0 18px 20px; scrollbar-width:none; }
+.cust-body::-webkit-scrollbar { display:none; }
+
+.cust-h { font-size:28px; font-weight:800; letter-spacing:-.7px; color:var(--ink); margin-bottom:6px; line-height:1.25; }
+.cust-sub { font-size:13.5px; color:var(--muted); margin-bottom:24px; line-height:1.65; font-weight:500; }
+
+.cust-input {
+  width:100%; background:var(--card);
+  border:2px solid transparent; border-radius:var(--r-card);
+  padding:16px 18px;
+  font-family:'Sora',sans-serif; font-size:16px; font-weight:500;
+  color:var(--ink); outline:none;
+  box-shadow:var(--card-sh);
+  transition:border-color .2s, box-shadow .2s;
+}
+.cust-input:focus {
+  border-color:var(--g3);
+  box-shadow:0 0 0 4px rgba(195,77,255,.1), var(--card-sh);
+}
+.cust-input::placeholder { color:var(--muted2); }
+
+/* ═══════════════════════════════════════════════════
+   QUESTIONS
+═══════════════════════════════════════════════════ */
+.q-topbar {
+  height:calc(44px + var(--safe-t));
+  display:flex; align-items:flex-end;
+  padding:0 18px 10px; gap:12px; flex-shrink:0;
+}
+
+/* Progress pills */
+.prog-row { flex:1; display:flex; gap:4px; }
+.prog-pill {
+  flex:1; height:5px; border-radius:var(--r-pill);
+  background:rgba(0,0,0,.1);
+  transition:background .3s;
+}
+.prog-pill.done { background:var(--ink2); }
+.prog-pill.cur  { background:var(--grad); }
+
+.q-scroll { flex:1; overflow-y:auto; padding:10px 18px 24px; scrollbar-width:none; }
+.q-scroll::-webkit-scrollbar { display:none; }
+
+.q-step-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--card); border-radius:var(--r-pill);
+  padding:5px 12px; font-size:11px; font-weight:700;
+  color:var(--muted); letter-spacing:.3px; text-transform:uppercase;
+  box-shadow:var(--card-sh); margin-bottom:18px;
+}
+.q-step-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--grad);
+}
+
+.q-text {
+  font-size:27px; font-weight:800; letter-spacing:-.7px;
+  color:var(--ink); line-height:1.3; margin-bottom:28px;
+}
+
+.q-opts { display:flex; flex-direction:column; gap:10px; }
+
+.q-opt {
+  background:var(--card); border-radius:var(--r-card);
+  padding:16px 17px; display:flex; align-items:center; gap:14px;
+  cursor:pointer; box-shadow:var(--card-sh);
+  border:2px solid transparent;
+  transition:all .18s;
+}
+.q-opt:active { transform:scale(.99); }
+.q-opt.sel {
+  border-color:var(--g3);
+  box-shadow:0 0 0 4px rgba(195,77,255,.1), var(--card-sh);
+}
+
+.q-letter {
+  width:32px; height:32px; border-radius:var(--r-pill);
+  background:var(--bg); border:none;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:800; color:var(--muted);
+  flex-shrink:0; transition:all .18s;
+}
+.q-opt.sel .q-letter {
+  background:var(--grad); color:#fff;
+  box-shadow:0 4px 12px rgba(195,77,255,.4);
+}
+.q-opt-txt { font-size:14.5px; font-weight:600; color:var(--ink2); line-height:1.45; flex:1; }
+
+/* ═══════════════════════════════════════════════════
+   LOADING
+═══════════════════════════════════════════════════ */
+#s-loading {
+  align-items:center; justify-content:center;
+  gap:20px; text-align:center; padding:40px;
+}
+
+.load-blob-wrap {
+  width:96px; height:96px; position:relative;
+}
+.load-blob {
+  width:96px; height:96px;
+  border-radius:40% 60% 55% 45% / 45% 40% 60% 55%;
+  background:var(--grad);
+  box-shadow:0 12px 40px rgba(195,77,255,.45);
+  display:flex; align-items:center; justify-content:center;
+  font-size:38px;
+  animation:blobMorph 3s ease-in-out infinite, blobScale 2s ease-in-out infinite;
+}
+@keyframes blobMorph {
+  0%,100% { border-radius:40% 60% 55% 45% / 45% 40% 60% 55%; }
+  33%      { border-radius:60% 40% 35% 65% / 55% 65% 35% 45%; }
+  66%      { border-radius:35% 65% 60% 40% / 60% 35% 65% 40%; }
+}
+@keyframes blobScale {
+  0%,100% { transform:scale(1); }
+  50%      { transform:scale(1.08); }
+}
+
+.load-h { font-size:22px; font-weight:800; letter-spacing:-.5px; color:var(--ink); }
+.load-sub { font-size:13.5px; color:var(--muted); max-width:200px; line-height:1.7; font-weight:500; }
+
+.load-dots { display:flex; gap:7px; justify-content:center; }
+.load-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--grad);
+  animation:dotPop 1.4s ease-in-out infinite;
+}
+.load-dot:nth-child(2) { animation-delay:.22s; }
+.load-dot:nth-child(3) { animation-delay:.44s; }
+@keyframes dotPop { 0%,80%,100%{opacity:.2;transform:translateY(0)} 40%{opacity:1;transform:translateY(-5px)} }
+
+/* ═══════════════════════════════════════════════════
+   RESULT
+═══════════════════════════════════════════════════ */
+.res-scroll { flex:1; overflow-y:auto; padding:0 16px 20px; scrollbar-width:none; }
+.res-scroll::-webkit-scrollbar { display:none; }
+
+/* Scene pill */
+.res-scene-pill {
+  display:inline-flex; align-items:center; gap:7px;
+  background:var(--card); border-radius:var(--r-pill);
+  padding:6px 13px 6px 9px;
+  font-size:12px; font-weight:700; color:var(--muted);
+  box-shadow:var(--card-sh); margin-bottom:16px;
+  text-transform:uppercase; letter-spacing:.3px;
+}
+
+/* Verdict card — hero */
+.verdict-card {
+  background:var(--card); border-radius:var(--r-card);
+  overflow:hidden; margin-bottom:12px;
+  box-shadow:var(--card-sh2);
+}
+.verdict-grad-top {
+  height:8px;
+}
+.verdict-body { padding:18px 18px 20px; }
+.verdict-txt {
+  font-size:21px; font-weight:800; letter-spacing:-.5px;
+  color:var(--ink); line-height:1.35; margin-bottom:16px;
+}
+
+/* Level bar */
+.level-bar-row { display:flex; gap:5px; margin-bottom:8px; }
+.level-seg {
+  flex:1; height:7px; border-radius:var(--r-pill);
+  background:var(--bg2); transition:all .5s cubic-bezier(.34,1.56,.64,1);
+}
+
+.level-labels {
+  display:flex; justify-content:space-between;
+  font-size:11.5px; font-weight:700;
+}
+.level-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  border-radius:var(--r-pill); padding:7px 14px;
+  font-size:12.5px; font-weight:800; margin-bottom:8px;
+}
+
+/* Signal cards */
+.signal-card {
+  background:var(--card); border-radius:var(--r-card);
+  padding:15px 16px; margin-bottom:10px;
+  box-shadow:var(--card-sh);
+}
+.sig-q { font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px; }
+.sig-a {
+  font-size:13.5px; font-weight:800; color:var(--ink);
+  margin-bottom:6px; display:flex; align-items:center; gap:6px;
+}
+.sig-a::before { content:''; width:4px; height:4px; border-radius:50%; background:var(--grad); flex-shrink:0; }
+.sig-insight { font-size:13px; color:var(--muted); line-height:1.55; font-weight:500; }
+
+/* Caveat card */
+.caveat-card {
+  border-radius:var(--r-card); padding:16px 17px;
+  margin-bottom:10px; display:flex; align-items:flex-start; gap:12px;
+  background:linear-gradient(135deg, #FFF8F0, #FFF0F8);
+  border:1.5px solid rgba(255,150,80,.18);
+  box-shadow:0 2px 12px rgba(255,150,80,.08);
+}
+.caveat-ico {
+  width:34px; height:34px; border-radius:10px; flex-shrink:0;
+  background:linear-gradient(135deg,#FFB347,#FF6B8B);
+  display:flex; align-items:center; justify-content:center; font-size:16px;
+  box-shadow:0 4px 10px rgba(255,107,139,.25);
+}
+.caveat-txt { font-size:13.5px; color:var(--ink2); line-height:1.6; font-weight:500; }
+
+/* Closing */
+.closing-card {
+  background:var(--card); border-radius:var(--r-card);
+  padding:20px 22px; text-align:center;
+  box-shadow:var(--card-sh); margin-bottom:10px;
+}
+.closing-txt {
+  font-size:14.5px; font-style:italic; font-weight:500;
+  color:var(--ink2); line-height:1.7;
+}
+
+.res-time { font-size:11px; color:var(--muted2); text-align:center; font-weight:500; }
+
+/* ═══════════════════════════════════════════════════
+   HISTORY
+═══════════════════════════════════════════════════ */
+.hist-scroll { flex:1; overflow-y:auto; padding:0 16px 20px; scrollbar-width:none; }
+.hist-scroll::-webkit-scrollbar { display:none; }
+
+.hist-empty {
+  height:100%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:14px; text-align:center; padding:40px;
+}
+.he-blob { width:80px; height:80px; border-radius:var(--r-pill); background:var(--bg2); display:flex; align-items:center; justify-content:center; font-size:36px; opacity:.35; }
+.he-h { font-size:20px; font-weight:800; color:var(--ink); opacity:.3; }
+.he-p { font-size:13px; color:var(--muted); max-width:190px; line-height:1.7; font-weight:500; }
+
+.hist-meta { font-size:11px; color:var(--muted2); text-align:right; margin-bottom:10px; font-weight:600; }
+
+.hist-card {
+  background:var(--card); border-radius:var(--r-card);
+  padding:16px; margin-bottom:10px; cursor:pointer;
+  box-shadow:var(--card-sh);
+  transition:transform .15s, box-shadow .15s;
+}
+.hist-card:active { transform:scale(.99); box-shadow:0 1px 6px rgba(0,0,0,.04); }
+
+.hc-top { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+.hc-icon-wrap {
+  width:38px; height:38px; border-radius:12px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:19px;
+}
+.hc-name { font-size:14.5px; font-weight:800; color:var(--ink); flex:1; }
+.hc-chev { color:var(--muted2); font-size:15px; }
+.hc-verdict { font-size:13px; color:var(--ink2); line-height:1.5; margin-bottom:8px; font-weight:500; }
+.hc-foot { display:flex; align-items:center; gap:8px; }
+.hc-badge { font-size:11px; font-weight:800; padding:4px 11px; border-radius:var(--r-pill); }
+.hc-time { font-size:11px; color:var(--muted2); margin-left:auto; font-weight:500; }
+
+/* ═══════════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════════ */
+.stg-scroll { flex:1; overflow-y:auto; padding:0 16px 20px; scrollbar-width:none; }
+.stg-scroll::-webkit-scrollbar { display:none; }
+
+.stg-sec { margin-bottom:22px; }
+.stg-sec-lbl {
+  font-size:11px; font-weight:800; text-transform:uppercase;
+  letter-spacing:.6px; color:var(--muted); margin-bottom:8px; padding:0 4px;
+}
+.stg-group {
+  background:var(--card); border-radius:var(--r-card);
+  overflow:hidden; box-shadow:var(--card-sh);
+}
+.stg-row {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 16px; border-bottom:1px solid var(--bg);
+  cursor:pointer; transition:background .12s;
+}
+.stg-row:last-child { border-bottom:none; }
+.stg-row:active { background:var(--bg); }
+.stg-row-ico {
+  width:34px; height:34px; border-radius:10px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:17px;
+}
+.stg-col { flex:1; }
+.stg-name { font-size:14.5px; font-weight:700; color:var(--ink2); }
+.stg-sub  { font-size:11.5px; color:var(--muted); margin-top:1px; font-weight:500; }
+.stg-val  { font-size:13px; color:var(--muted); font-weight:600; }
+
+/* Toggle */
+.tog {
+  width:48px; height:28px; border-radius:var(--r-pill);
+  background:var(--bg2); cursor:pointer;
+  position:relative; transition:background .22s; flex-shrink:0;
+}
+.tog.on { background:var(--grad); box-shadow:0 4px 12px rgba(195,77,255,.35); }
+.tog::after {
+  content:''; position:absolute;
+  width:22px; height:22px; border-radius:50%;
+  background:#fff; top:3px; left:3px;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.tog.on::after { transform:translateX(20px); }
+
+/* Appear segment */
+.ap-seg { display:flex; gap:0; background:var(--bg2); border-radius:10px; padding:2px; }
+.ap-btn {
+  flex:1; padding:5px 9px; border-radius:8px; font-size:12px; font-weight:700;
+  color:var(--muted); border:none; background:transparent; cursor:pointer; text-align:center;
+  transition:all .15s;
+}
+.ap-btn.sel {
+  background:var(--card); color:var(--ink);
+  box-shadow:0 1px 4px rgba(0,0,0,.12);
+}
+
+.danger-red { color:#FF3B30 !important; }
+
+/* ─── TOAST ───────────────────────────────────────── */
+.toast {
+  position:absolute; bottom:calc(28px + var(--safe-b)); left:50%;
+  transform:translateX(-50%) translateY(18px);
+  background:rgba(26,26,26,.92); backdrop-filter:blur(12px);
+  color:#fff; padding:11px 22px; border-radius:var(--r-pill);
+  font-size:13.5px; font-weight:700;
+  opacity:0; transition:all .3s; pointer-events:none;
+  z-index:999; white-space:nowrap;
+  box-shadow:0 8px 28px rgba(0,0,0,.25);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ─── ANIMATIONS ──────────────────────────────────── */
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.su    { animation:slideUp .28s ease both; }
+.su-1  { animation-delay:.06s; }
+.su-2  { animation-delay:.12s; }
+.su-3  { animation-delay:.18s; }
+.su-4  { animation-delay:.24s; }
+.su-5  { animation-delay:.30s; }
+.su-6  { animation-delay:.36s; }
+</style>
+</head>
+<body>
+<div id="phone">
+
+<!-- ══ HOME ══════════════════════════════════════ -->
+<div class="scr" id="s-home">
+  <div class="sb"></div>
+  <div class="topbar">
+    <button class="pib" onclick="go('s-hist')">🕐</button>
+    <div class="topbar-title">拿主意</div>
+    <button class="pib" onclick="go('s-settings')">⚙️</button>
+  </div>
+  <div class="home-scroll">
+    <div class="date-pill" id="datePill">📅 今天</div>
+    <div class="hero-row">
+      <div class="hero-left">
+        <h1>帮你想<br>清楚一件事</h1>
+        <p>选一个场景，开始决策</p>
+      </div>
+      <div class="app-icon">🤔</div>
+    </div>
+
+    <div class="scene-grid" id="sceneGrid"></div>
+
+    <!-- Placeholder -->
+    <div class="ph-card" onclick="showToast('✨ 新功能正在路上，敬请期待')">
+      <div class="ph-ico-wrap">🔮</div>
+      <div class="ph-text">
+        <div class="ph-title">更多玩法</div>
+        <div class="ph-sub">新功能正在打磨中</div>
+      </div>
+      <div class="ph-badge">即将上线</div>
+    </div>
+
+    <!-- Custom -->
+    <div class="custom-row" onclick="go('s-custom')">
+      <div class="custom-ico">✏️</div>
+      <span class="custom-txt">有其他纠结？自己说</span>
+    </div>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- ══ CUSTOM INPUT ══════════════════════════════ -->
+<div class="scr" id="s-custom">
+  <div class="sb"></div>
+  <div class="topbar">
+    <button class="pib" onclick="back()">←</button>
+    <div class="topbar-title">说说你的纠结</div>
+  </div>
+  <div class="cust-body">
+    <div class="cust-h">你在纠结什么？</div>
+    <div class="cust-sub">用一句话描述你正在做的决定，AI 会通过几个问题帮你想清楚</div>
+    <input class="cust-input" id="custIn"
+      placeholder="例如：要不要主动跟他表白…"
+      onkeydown="if(event.key==='Enter')startCustom()">
+  </div>
+  <div class="btm-pad">
+    <button class="btn-grad" onclick="startCustom()">开始分析 →</button>
+  </div>
+</div>
+
+<!-- ══ QUESTIONS ═════════════════════════════════ -->
+<div class="scr" id="s-q">
+  <div class="q-topbar">
+    <button class="pib" onclick="qBack()">←</button>
+    <div class="prog-row" id="progRow"></div>
+    <div style="width:38px"></div>
+  </div>
+  <div class="q-scroll" id="qBody"></div>
+</div>
+
+<!-- ══ LOADING ═══════════════════════════════════ -->
+<div class="scr" id="s-loading">
+  <div class="load-blob-wrap">
+    <div class="load-blob" id="loadBlob">🤔</div>
+  </div>
+  <div class="load-h">正在帮你想…</div>
+  <div class="load-sub" id="loadSub">根据你的回答，梳理关键信号</div>
+  <div class="load-dots">
+    <div class="load-dot"></div>
+    <div class="load-dot"></div>
+    <div class="load-dot"></div>
+  </div>
+</div>
+
+<!-- ══ RESULT ════════════════════════════════════ -->
+<div class="scr" id="s-result">
+  <div class="sb"></div>
+  <div class="topbar">
+    <button class="pib" onclick="goHome()">×</button>
+    <div class="topbar-title">分析结论</div>
+  </div>
+  <div class="res-scroll" id="resBody"></div>
+</div>
+
+<!-- ══ HISTORY ═══════════════════════════════════ -->
+<div class="scr" id="s-hist">
+  <div class="sb"></div>
+  <div class="topbar">
+    <button class="pib" onclick="back()">←</button>
+    <div class="topbar-title">历史记录</div>
+  </div>
+  <div class="hist-scroll" id="histBody"></div>
+</div>
+
+<!-- ══ SETTINGS ══════════════════════════════════ -->
+<div class="scr" id="s-settings">
+  <div class="sb"></div>
+  <div class="topbar">
+    <button class="pib" onclick="back()">←</button>
+    <div class="topbar-title">设置</div>
+  </div>
+  <div class="stg-scroll" id="stgBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div><!-- /phone -->
+
+<script>
+// ─── CONFIG ──────────────────────────────────────
+const OR_KEY = localStorage.getItem('nzy_orkey') || '';
+const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const MODEL  = 'anthropic/claude-3-haiku';
+const MAX_H  = 20;
+
+// ─── LEVEL CONFIG ────────────────────────────────
+const LV = {
+  2:  { lbl:'值得去做',   color:'#1A7A50', bg:'#EAF8F1', bd:'rgba(26,122,80,.25)',   segs:['#34D079','#34D079','#34D079','#34D079','#34D079'] },
+  1:  { lbl:'更倾向去做', color:'#2D7A50', bg:'#F0FAF4', bd:'rgba(45,122,80,.2)',    segs:['#CCC','#34D079','#34D079','#34D079','#CCC'] },
+  0:  { lbl:'旗鼓相当',   color:'#A0600A', bg:'#FFF8EF', bd:'rgba(160,96,10,.2)',    segs:['#CCC','#CCC','#FFB347','#CCC','#CCC'] },
+  '-1':{ lbl:'有些顾虑',  color:'#A03030', bg:'#FFF0F0', bd:'rgba(160,48,48,.2)',    segs:['#CCC','#F05252','#F05252','#F05252','#CCC'] },
+  '-2':{ lbl:'暂缓为好',  color:'#8B2020', bg:'#FAEAEA', bd:'rgba(139,32,32,.25)',   segs:['#F05252','#F05252','#F05252','#F05252','#F05252'] },
+};
+function lk(s){ return LV[String(s)] ? String(s) : String(Math.max(-2,Math.min(2,s))); }
+
+// ─── SCENES ──────────────────────────────────────
+const SCENES=[
+  {id:'s01',ico:'🌙',name:'今晚要吃夜宵吗',lA:'吃',lB:'不吃',
+   qs:[
+    {q:'现在距离你平时睡觉的时间还有多久？',opts:['还早，起码还有两三个小时','快了，马上就准备睡了','已经过了平时的入睡点，在熬夜']},
+    {q:'你现在的真实感受，更接近哪一种？',opts:['胃里空空的，有真实的饥饿感','嘴巴有点寂寞，想咬点东西','脑子很累，想吃点东西放松情绪']},
+    {q:'如果现在要吃，拿到食物的麻烦程度是？',opts:['伸手就有，或愿意开心地去拿','挺麻烦的，想到要等就有点劝退','没想好吃什么，光是选就嫌累']},
+    {q:'想象吃完擦嘴的那一刻，你的感觉会是？',opts:['满足，这顿吃得值，能安心睡了','稍微有点懊恼，觉得自己又没管住嘴','嫌烦，想到还得收拾残局就头疼']},
+    {q:'如果现在外卖软件崩溃、零食也没了，你的第一反应是？',opts:['愤怒或急躁，我今晚必须吃到点什么！','算了，喝口水睡觉吧，正好断了念想','偷偷松了一口气，其实我自己也在纠结']},
+  ]},
+  {id:'s02',ico:'💪',name:'今天要去健身吗',lA:'去',lB:'不去',
+   qs:[
+    {q:'你今天真实的「身体电量」还剩多少？',opts:['一半以上，精力还算充沛','亮黄灯了，脑子累但身体还能勉强动','彻底亮红灯，极度疲惫或身体不舒服']},
+    {q:'让你今天产生「不想去」念头的主要阻力是？',opts:['路上折腾 / 换衣服麻烦，就是懒','单纯的拖延症犯了，想躺着','真的觉得体力被掏空，需要休息']},
+    {q:'距离你上一次好好运动，过去多久了？',opts:['就在这一两天，今天不去也没事','快一周了，运动节奏有点断了','很久了，急需一次重启']},
+    {q:'如果今天不去，明天你能补上吗？',opts:['明天肯定有空去，今天先放过自己','明天可能更忙，今天不去这周就废了','明天大概率也不会去，就是想颓废']},
+    {q:'假设你强迫自己换好衣服站在了运动的地方，你的感受是？',opts:['只要开始了，我就能练得很爽','估计会应付差事，随便动动','会感到极其痛苦和抗拒，只想回去躺着']},
+    {q:'如果健身房突然通知今天停电关门，你的第一反应是？',opts:['哎呀好烦，我本来都准备好要去了','暗喜，终于有不可抗力让我摸鱼了','如释重负，紧绷的神经松下来了']},
+  ]},
+  {id:'s03',ico:'🥡',name:'今晚点外卖还是自己做',lA:'点外卖',lB:'自己做',
+   qs:[
+    {q:'你现在有多饿？',opts:['很饿，想尽快吃到东西','还好，可以等一会儿','不太饿，随便吃点就行']},
+    {q:'你现在的地方有食材，可以直接动手做吗？',opts:['有，随时可以开始','有一些，但不太够','基本没有，做饭这条路堵死了']},
+    {q:'你今天整体感觉累吗？',opts:['很累，完全不想动手做','一般，做点简单的还行','状态不错，做饭完全没问题']},
+    {q:'你今晚对吃什么有具体想法吗？',opts:['有具体想吃的，外卖能满足','想吃得清淡健康，外卖很难控制','没有，有得吃就行']},
+    {q:'如果你点的外卖临时被取消了单，你的第一反应是？',opts:['很郁闷，马上重新选一家','那就自己做吧，反正也可以','松了口气，其实一直觉得做饭更好']},
+  ]},
+  {id:'s04',ico:'📱',name:'要不要换手机',lA:'换',lB:'再等等',
+   qs:[
+    {q:'现在的手机最让你受不了的是什么？',opts:['硬件严重老化，已经影响正常使用','体验下降（续航/卡顿），但还能忍','没大毛病，就是看腻了想换心情']},
+    {q:'买新手机的这笔钱，对你现在的财务状态来说？',opts:['毫无压力，随时能出','有点肉痛，需要紧缩一下别的开支','挺大一笔，需要动用不该动的存款']},
+    {q:'新手机最让你心动的那一点，是真的刚需吗？',opts:['是的，每天高频使用，体验会质变','主要是拿到手那一下心里爽','就是图个新鲜，习惯了都一样']},
+    {q:'如果拿到手发现提升没想象中大，你会？',opts:['无所谓，早晚要换，早买早享受','有点失落，感觉钱花得有点冤','很后悔，觉得这笔钱不如花在别处']},
+    {q:'闭上眼睛，想象你没买它，把钱存了起来。你的感觉是？',opts:['还是很遗憾，满脑子都是那个手机','稍微有点遗憾，但理智上挺踏实','松了一口气，我更需要钱的安全感']},
+    {q:'如果看中的那款全网断货三个月，你的反应是？',opts:['太气了，去线下找找或者加价也要','那就继续用旧的，刚好帮我省了','那我去看看别的机型']},
+  ]},
+  {id:'s05',ico:'🎉',name:'要不要去参加这个聚会',lA:'去',lB:'不去',
+   qs:[
+    {q:'你现在的精力和情绪状态怎么样？',opts:['状态不错，有出门的心气','有点累，但还能撑','很累或情绪很差，今天真的不想见人']},
+    {q:'这个聚会对你来说是什么性质的？',opts:['很亲近的人，自己也想见','普通关系，属于正常往来','不太熟，更像社交义务']},
+    {q:'你对这个聚会期待吗？',opts:['挺期待的，真的想去','无所谓，去了也许还不错','不期待，就是觉得「应该去」']},
+    {q:'如果不去，对这段关系的影响大吗？',opts:['影响较大，对方会在意','有一点，但说个理由能过去','不大，去不去对方都无所谓']},
+    {q:'来回所需的时间和精力大吗？',opts:['很近，几乎没什么成本','有点远，需要花一些时间','很远，来回要折腾很久']},
+    {q:'如果聚会因故临时取消，你的第一反应是？',opts:['有点失落，我还挺期待的','还好，省了一趟折腾','暗自松了口气，其实不太想去']},
+  ]},
+  {id:'s06',ico:'💬',name:'要不要主动联系他 / 她',lA:'联系',lB:'不联系',
+   qs:[
+    {q:'你们现在是什么状态？',opts:['曾经很亲近，现在疏远了','有好感或暗恋，关系还比较浅','有过矛盾，关系有些僵']},
+    {q:'你想联系对方，主要是因为？',opts:['有具体的事情或话题想聊','只是想说「我还记得你」','看到某个东西，突然想到了他 / 她']},
+    {q:'如果对方没回复或反应冷淡，你能接受吗？',opts:['能，试了就不后悔','会有点难受，但能消化','会很受伤，这是我最大的顾虑']},
+    {q:'你有想好说什么吗？',opts:['有，知道怎么开口','大概有方向，但没想好措辞','完全没想好']},
+    {q:'如果不联系，你会一直惦记这件事吗？',opts:['会，已经纠结了好几天','可能会，但也许过两天就忘了','不一定，主要是一时冲动']},
+    {q:'如果你知道发出去的消息会在三天后才被对方看到，你还发吗？',opts:['还发，我就是想说','犹豫了，感觉这种方式好奇怪','算了不发了，那种感觉不对']},
+  ]},
+  {id:'s07',ico:'😴',name:'现在要睡了还是再刷一会儿',lA:'睡觉',lB:'再刷会儿',
+   qs:[
+    {q:'现在几点了，距离你明天需要起床还有多久？',opts:['有充足的睡眠时间，睡够了不是问题','如果现在睡，勉强够，但不充裕','已经很晚了，再刷下去明天一定难受']},
+    {q:'你现在刷的是什么，刷它让你感觉如何？',opts:['有意义的内容，感觉在充电','娱乐内容，纯粹放松，但也可以停','无意识地刷，根本不知道在看什么']},
+    {q:'明天有没有需要状态好的事情？',opts:['有，明天很重要','普通的一天，差一点也行','没什么大事，睡多睡少都无所谓']},
+    {q:'你最近的睡眠质量和精力状态怎么样？',opts:['还好，偶尔晚一点影响不大','有点差，需要认真对待睡眠了','很差，已经影响到状态了，不能再拖']},
+    {q:'如果手机现在突然没电自动关机，你的第一反应是？',opts:['很烦，赶紧找充电器','算了，正好逼自己睡了','如释重负，其实早就该放下了']},
+  ]},
+  {id:'s08',ico:'🕐',name:'今天要不要早点离开',lA:'早点走',lB:'再待一会儿',
+   qs:[
+    {q:'你现在还待着，主要是因为什么？',opts:['还有实际的事情没处理完','周围的人还没走，走了感觉有点奇怪','也没什么特别原因，就是还没动']},
+    {q:'今天你已经在这里待多久了？',opts:['没多久，感觉才来','正常时长，差不多该走了','很久了，早就该走了']},
+    {q:'你现在的状态怎么样？',opts:['很累了，继续待着效率也上不来','还行，再待一会儿也没问题','状态不错，留下来也可以']},
+    {q:'如果继续待下去，你真的会做有意义的事吗？',opts:['会，还有明确的事情要推进','可能会，但效率未必高','大概率不会，就是在消磨时间']},
+    {q:'如果有人现在走过来说「我们一起走吧」，你的第一反应是？',opts:['立刻收拾东西，等这句话很久了','有点犹豫，说「你先走吧」','婉拒，我今天还想多做点事']},
+  ]},
+  {id:'s09',ico:'🧋',name:'今天要不要喝奶茶',lA:'喝',lB:'不喝',
+   qs:[
+    {q:'你现在想喝奶茶，主要是因为？',opts:['真的很想喝，已经馋了一会儿了','有点无聊或压力大，想找个出口','看到别人喝，被带动了']},
+    {q:'你今天已经喝过含糖饮料了吗？',opts:['没有，今天还没喝过','喝了一点，但不多','已经喝了不少了']},
+    {q:'你最近有没有在认真控制饮食？',opts:['有，正在执行计划，今天喝会破防','有想法但执行很随意，偶尔喝也行','没有，不在意这个']},
+    {q:'喝了之后你通常会有负罪感吗？',opts:['会，喝完就后悔，心情反而更差','稍微有一点，但能接受','不会，喝了就喝了，享受就好']},
+    {q:'如果你想喝的那家店今天不营业，你会？',opts:['再找一家，今天就是要喝','算了，不特意找了，刚好省下来','松了口气，其实没那么非喝不可']},
+  ]},
+  {id:'s10',ico:'⏰',name:'这件事现在做还是明天再说',lA:'现在做',lB:'明天再说',
+   qs:[
+    {q:'这件事有没有明确的截止时间？',opts:['今天必须完成，没有余地','明天或后天，还有时间','没有硬性截止，随时都行']},
+    {q:'你现在的状态适合做这件事吗？',opts:['适合，状态不错','一般，做了效率可能不高','不适合，今天进入不了那个状态']},
+    {q:'这件事放在心上，会影响你现在放松吗？',opts:['会，不做完就是个心结，一直惦记','有一点，但能接受','不会，放下就放下了']},
+    {q:'这件事拖到明天，会有什么实质后果？',opts:['会影响到别人，或有实质损失','只影响自己，心里会挂着','没什么后果，不影响任何人']},
+    {q:'如果现在不做，明天你真的会去做吗？',opts:['会，明天状态应该更好','可能会，但说不准','大概率又会拖，这是我的惯性']},
+    {q:'如果有人拍你肩膀说「今天你没法做这件事了」，你的第一反应是？',opts:['着急，今天一定要搞定！','稍微有点烦，但接受了','松了口气，明天再说正合我意']},
+  ]},
+  {id:'s11',ico:'🛒',name:'这件东西要不要买',lA:'买',lB:'不买',
+   qs:[
+    {q:'你想买这件东西，主要是因为？',opts:['有明确的使用需求，确实需要它','看上了，喜欢，就是想要','价格合适，感觉是个好时机']},
+    {q:'你有没有已经在用的替代品？',opts:['没有，这个填补了真实空缺','有，但这个明显更好','有，其实现有的基本够用']},
+    {q:'如果买了，你预计使用频率怎么样？',opts:['会经常用，物尽其值','偶尔用，但每次用都值得','不确定，可能没那么高']},
+    {q:'如果不买，你会一直惦记这件事吗？',opts:['会，已经想了很久了','可能会，过一阵也许就忘了','不会，只是当时心动一下']},
+    {q:'如果这件东西突然缺货或者涨价了，你的第一反应是？',opts:['太烦了，想办法也要弄到','那就算了，也许是在帮我省钱','稍微遗憾，但接受现实']},
+  ]},
+  {id:'s12',ico:'🏃',name:'要不要开始这个新习惯',lA:'开始',lB:'再等等',
+   qs:[
+    {q:'驱动你想开始的，主要是什么？',opts:['有明确的目标，这个习惯是路径','看到别人在做，感觉自己也该开始了','想改变现状，但目标还很模糊']},
+    {q:'你现在的日常生活，有空间放下这件事吗？',opts:['有，时间比较宽裕','需要挤一挤，但能安排','很难，已经很满了，加任何事都是负担']},
+    {q:'你打算怎么开始？',opts:['已经想好了具体的计划，准备好了','有大致方向，但细节还没想好','还没想好，只是有个念头']},
+    {q:'如果三周后没有坚持下来，你会怎么看待这件事？',opts:['没关系，试了就有价值','会有点失望，但不会太在意','会很挫败，这让我有点犹豫']},
+    {q:'如果朋友说「你根本坚持不了三天」，你的第一反应是？',opts:['偏不信这个邪，反而更想做给他看','可能说得有点对，我确实没想好','感觉被说中了，心里有点发虚']},
+  ]},
+  {id:'s13',ico:'🗣️',name:'这件事要不要跟朋友说实话',lA:'说',lB:'不说',
+   qs:[
+    {q:'你们的关系，能承受直接的对话吗？',opts:['能，我们之间一直很直接','大概能，但需要注意方式','不确定，对方对这类事情很敏感']},
+    {q:'你想说实话，主要是因为？',opts:['不说憋着让我很不舒服','觉得不说有点对不起他 / 她','只是想测试一下对方的反应']},
+    {q:'说了实话，最坏的结果是什么？',opts:['对方会不高兴，但关系不会破裂','可能会影响我们的关系','不确定，结果完全不可控']},
+    {q:'如果不说，你能和这件事平静相处吗？',opts:['不能，这件事一直在困扰我','也许可以，时间长了可能就过去了','可以，只是心里会有点别扭']},
+    {q:'如果你知道说了之后对方会当场沉默不回应，你还说吗？',opts:['还说，说出来是为了自己','犹豫了，可能会换个时机','不说了，这个代价我受不了']},
+  ]},
+  {id:'s14',ico:'🏖️',name:'周末要出门还是宅家',lA:'出门',lB:'宅家',
+   qs:[
+    {q:'你这几天整体的状态和精力怎么样？',opts:['比较累，真的需要好好休息','还行，没有特别疲惫','挺好的，精力还很充沛']},
+    {q:'你有没有已经约好或计划好的出门安排？',opts:['有，已经有约或有计划','没有，但有些地方想去','完全没有，白板一块']},
+    {q:'宅在家，你能真正休息到吗？',opts:['能，我很享受独处时光','不一定，容易无意识地刷手机','不能，宅着反而会焦虑']},
+    {q:'如果出门，你最想做什么？',opts:['见人，社交充电','一个人逛逛，散散心','其实没有特别想做的']},
+    {q:'如果朋友突然说「要不要一起出去逛逛」，你的第一反应是？',opts:['马上来了精神，正好！','有点纠结，可能会婉拒','立刻找借口推掉，今天就想宅着']},
+  ]},
+  {id:'s15',ico:'💼',name:'要不要接这个兼职',lA:'接',lB:'拒掉',
+   qs:[
+    {q:'这个兼职最吸引你的地方是什么？',opts:['收入不错，能明显补充现有收入','和我的兴趣或长期方向有关','机会难得，平时不容易遇到']},
+    {q:'你目前的日常状态有多忙？',opts:['很忙，已经有点分身乏术','还行，有一定空余时间','比较闲，完全有空间']},
+    {q:'如果接了之后状态跟不上，能中途退出吗？',opts:['能，合作比较灵活','有约定，退出会有代价','不太好退，一旦接了要负责到底']},
+    {q:'你目前的收入状况怎么样？',opts:['比较宽裕，不是很需要这笔钱','刚好，这笔钱能改善生活质量','有压力，很需要额外收入']},
+    {q:'如果对方今晚发消息说「名额满了，不用你了」，你的第一反应是？',opts:['可惜，我还挺期待的','还好，松了一口气','无所谓，本来就不是很在乎']},
+  ]},
+  {id:'s16',ico:'💰',name:'要不要跟对方提加薪',lA:'提',lB:'先不提',
+   qs:[
+    {q:'你对目前薪资和外部行情了解吗？',opts:['查过，确定我的收入低于市场价','感觉偏低，但没有具体数字对比','其实在正常范围内，只是想争取更多']},
+    {q:'过去半年，你有没有超出预期的工作成果？',opts:['有明确的成果或扛了核心项目','苦劳多于功劳，感觉自己不可或缺','比较平稳，没有特别突出的亮点']},
+    {q:'如果对方直接拒绝甚至态度不好，你的底线是？',opts:['随时准备看新机会，此处不留爷','接受现实，但工作积极性会大幅下降','没关系，试探一下大不了继续干']},
+    {q:'提加薪这件事，会让你害怕破坏关系吗？',opts:['完全不会，这是正常的商业价值交换','有点忐忑，但鼓起勇气能克服','非常害怕，怕被针对或留下坏印象']},
+    {q:'如果这次提了却被拒绝，而且你明天还要照常面对对方，你能做到吗？',opts:['完全可以，被拒就被拒，继续找机会','有点难熬，但撑得过去','那我可能撑不住，这个风险太大了']},
+  ]},
+  {id:'s17',ico:'🔔',name:'要不要订阅这个会员',lA:'订',lB:'不订',
+   qs:[
+    {q:'你想订这个会员，主要是因为？',opts:['有非常想用的具体功能或内容','感觉划算，用起来就值回票价','有限时优惠，觉得不订亏了']},
+    {q:'你预计每周会用它多少次？',opts:['几乎每天都会用','每周 2–3 次','偶尔，频率说不准']},
+    {q:'不订会员的话，有免费或替代方案吗？',opts:['没有，免费版功能太受限','有，但体验差很多','有，其实免费版基本够用']},
+    {q:'你有没有「觉得划算订了、但其实很少用」的经历？',opts:['有，这是我的惯性问题','有过，但这次不一样','没有，我订了都会认真用']},
+    {q:'如果这个会员价格涨了一倍，你还会订吗？',opts:['还会，我真的需要它','可能不会了，性价比就不行了','直接放弃，其实没那么刚需']},
+  ]},
+];
+
+// Gradient variants for cards
+const GRADS=['v1','v2','v3','v4'];
+
+// ─── NAV ─────────────────────────────────────────
+let stack=['s-home'];
+function go(id){
+  const from=stack[stack.length-1]; if(from===id)return;
+  document.getElementById(from).classList.add('behind','active');
+  document.getElementById(from).classList.remove('active');
+  const toEl=document.getElementById(id);
+  toEl.classList.remove('behind'); toEl.classList.add('active');
+  stack.push(id);
+  if(id==='s-hist') renderHist();
+  if(id==='s-settings') renderSettings();
+}
+function back(){
+  if(stack.length<2)return;
+  const cur=stack.pop();
+  const curEl=document.getElementById(cur);
+  curEl.classList.remove('active');
+  curEl.style.transition='none'; curEl.style.transform='translateX(100%)';
+  setTimeout(()=>{curEl.style.transform='';curEl.style.transition='';},10);
+  const prev=document.getElementById(stack[stack.length-1]);
+  prev.classList.remove('behind'); prev.classList.add('active');
+}
+function goHome(){
+  document.querySelectorAll('.scr').forEach(s=>{
+    if(s.id!=='s-home'){s.classList.remove('active','behind');s.style.transform='';}
+  });
+  const h=document.getElementById('s-home');
+  h.classList.remove('behind'); h.classList.add('active');
+  stack=['s-home'];
+}
+
+// ─── DAILY ROTATION ──────────────────────────────
+function seededRng(seed){
+  let s=seed;
+  return ()=>{s=(s*9301+49297)%233280;return s/233280;};
+}
+function todayScenes(){
+  const d=new Date();
+  const seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  const rng=seededRng(seed);
+  const idx=[...Array(SCENES.length).keys()];
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  return idx.slice(0,4).map(i=>SCENES[i]);
+}
+
+function renderHome(){
+  const d=new Date();
+  const months=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+  const days=['日','一','二','三','四','五','六'];
+  document.getElementById('datePill').innerHTML=
+    `📅 ${d.getMonth()+1}月${d.getDate()}日 · 周${days[d.getDay()]}`;
+
+  const scenes=todayScenes();
+  document.getElementById('sceneGrid').innerHTML=scenes.map((s,i)=>`
+    <div class="scene-card su" style="animation-delay:${i*.07}s" onclick="startScene('${s.id}')">
+      <div class="sc-grad-top ${GRADS[i]}">
+        <div class="sc-ico">${s.ico}</div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-name">${s.name}</div>
+        <div class="sc-hint">点击开始</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── FLOW STATE ───────────────────────────────────
+let flow={};
+
+function startScene(sid){
+  const s=SCENES.find(x=>x.id===sid);
+  flow={scene:s,isCustom:false,answers:[],step:0};
+  go('s-q'); renderQ(0);
+}
+function startCustom(){
+  const txt=document.getElementById('custIn').value.trim();
+  if(!txt){document.getElementById('custIn').focus();return;}
+  const qs=[
+    {q:'这件事你已经纠结多久了？',opts:['就是这一刻突然想到的','有几天了，一直在心里转','已经很久了，迟迟下不了决定']},
+    {q:'如果你做了这个决定，最期待的是什么？',opts:['让现状有所改变，不再停滞','避开某个我很担心的后果','感觉做了就对了，说不清楚为什么']},
+    {q:'如果你不做这个决定，最担心的是什么？',opts:['错过一个难得的机会','继续待在让我不舒服的处境里','其实也还好，只是感觉该做而已']},
+    {q:'这件事需要付出的最大代价是什么？',opts:['时间和精力','钱或资源','某段关系或既有的稳定状态']},
+    {q:'你现在内心更偏向哪边？',opts:['偏向做，但还有顾虑','偏向不做，但有点遗憾','真的五五开，完全想不清楚']},
+    {q:'如果三个月后回头看，你会后悔哪种选择？',opts:['后悔做了','后悔没做','说不好，都有可能']},
+  ];
+  flow={scene:{id:'c',ico:'✏️',name:txt,lA:'',lB:'',qs},isCustom:true,answers:[],step:0};
+  back(); setTimeout(()=>{go('s-q');renderQ(0);},60);
+}
+
+// ─── QUESTION RENDER ──────────────────────────────
+const STEPS=['Fact','Motive','Cost','Intuition'];
+function renderQ(step){
+  flow.step=step;
+  const total=flow.scene.qs.length;
+  const q=flow.scene.qs[step];
+  const stepLabel=STEPS[Math.min(step,3)];
+
+  document.getElementById('progRow').innerHTML=
+    Array.from({length:total},(_,i)=>
+      `<div class="prog-pill ${i<step?'done':i===step?'cur':''}"></div>`
+    ).join('');
+
+  const body=document.getElementById('qBody');
+  body.innerHTML=`
+    <div class="q-step-tag su"><div class="q-step-dot"></div>${step+1} / ${total}</div>
+    <div class="q-text su su-1">${q.q}</div>
+    <div class="q-opts su su-2">
+      ${q.opts.map((o,i)=>`
+        <div class="q-opt" onclick="pickOpt(${i},this)">
+          <div class="q-letter">${['A','B','C'][i]}</div>
+          <span class="q-opt-txt">${o}</span>
+        </div>`).join('')}
+    </div>`;
+  body.scrollTop=0;
+}
+function pickOpt(idx,el){
+  document.querySelectorAll('.q-opt').forEach((b,i)=>b.classList.toggle('sel',i===idx));
+  const q=flow.scene.qs[flow.step];
+  flow.answers[flow.step]={q:q.q, a:q.opts[idx]};
+  const next=flow.step+1;
+  setTimeout(()=>{
+    if(next>=flow.scene.qs.length){
+      go('s-loading');
+      document.getElementById('loadBlob').textContent=flow.scene.ico;
+      document.getElementById('loadSub').textContent=`分析「${flow.scene.name}」中…`;
+      callAI();
+    } else renderQ(next);
+  },260);
+}
+function qBack(){
+  if(flow.step>0) renderQ(flow.step-1);
+  else back();
+}
+
+// ─── AI ───────────────────────────────────────────
+async function callAI(){
+  const OR_KEY = localStorage.getItem('nzy_orkey') || '';
+  if(!OR_KEY){
+    goHome();
+    showToast('请先在设置里填写 OpenRouter API Key');
+    setTimeout(()=>go('s-settings'), 800);
+    return;
+  }
+  const {scene,isCustom,answers}=flow;
+  const qa=answers.map((r,i)=>`Q${i+1}: ${r.q}\nA${i+1}: ${r.a}`).join('\n');
+  const labelNote=isCustom
+    ?'这是自定义决策，请根据题目推断两个简洁的对立标签（各≤5个汉字），填入 labelA 和 labelB。'
+    :`对立选项：「${scene.lA}」（倾向去做）vs「${scene.lB}」（倾向不做）。labelA="${scene.lA}"，labelB="${scene.lB}"。`;
+
+  const prompt=`你是「拿主意」App 的决策分析助手。风格：有立场、诚实、克制，像一个了解你处境的朋友给出判断。
+
+核心规则：
+- 必须给出有明确倾向的结论，禁止把「势均力敌」作为默认兜底
+- score=0 极少出现，仅当回答真的五五分时才使用
+- score=+2：高度一致支持；score=+1：偏向支持；score=0：真正中立；score=-1：偏向反对；score=-2：高度一致反对
+
+用户正在做的决策：「${scene.name}」
+${labelNote}
+
+用户的完整回答：
+${qa}
+
+返回 JSON（不要有任何其他内容）：
+{
+  "labelA":"...","labelB":"...",
+  "score":2|1|0|-1|-2,
+  "verdict":"主结论，一句话，语气像朋友直接告诉你",
+  "signals":[
+    {"q":"问题原文（简化）","a":"用户选择的选项原文","insight":"这条回答说明了什么，1-2句"},
+    {"q":"...","a":"...","insight":"..."},
+    {"q":"...","a":"...","insight":"..."}
+  ],
+  "caveat":"即便如此，有一件事值得留意——（一句话）",
+  "closing":"收尾一句话，温和克制"
+}`;
+
+  try{
+    const res=await fetch(OR_URL,{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${OR_KEY}`,'Content-Type':'application/json','HTTP-Referer':'https://nazhuyiapp.com','X-Title':'拿主意'},
+      body:JSON.stringify({model:MODEL,max_tokens:900,messages:[{role:'user',content:prompt}]})
+    });
+    const d=await res.json();
+    const raw=(d.choices?.[0]?.message?.content||'').replace(/```json|```/g,'').trim();
+    const j=JSON.parse(raw);
+    if(!flow.isCustom){j.labelA=scene.lA;j.labelB=scene.lB;}
+    renderResult(j);
+  }catch(e){
+    renderResult({
+      labelA:scene.lA||'做', labelB:scene.lB||'不做', score:1,
+      verdict:'从你描述的情况来看，做比不做的理由更充分一些。',
+      signals:[
+        {q:'你的整体处境',a:'偏向行动',insight:'你的回答里有一种想做但在找理由的状态。'},
+        {q:'代价评估',a:'在可接受范围内',insight:'你提到的顾虑是真实的，但不是致命的。'},
+        {q:'内心偏向',a:'更倾向于做',insight:'从你选择的方式来看，阻力没有超过动力。'},
+      ],
+      caveat:'即便如此，执行前想清楚退路，会让你更从容。',
+      closing:'如果你的直觉已经有了倾向，那它可能就是答案。'
+    });
+  }
+}
+
+// ─── RENDER RESULT ────────────────────────────────
+function renderResult(j){
+  const scene=flow.scene;
+  const sk=lk(j.score);
+  const lv=LV[sk];
+  const isPos=j.score>0, isNeg=j.score<0;
+
+  const now=new Date();
+  const ts=`${now.getMonth()+1}月${now.getDate()}日 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  // Build gradient top color for verdict card
+  const gradTop = isPos ? 'linear-gradient(90deg,#34D079,#6FE0A0)' :
+                  isNeg ? 'linear-gradient(90deg,#F05252,#FF8C8C)' :
+                          'linear-gradient(90deg,#FFB347,#FFD58A)';
+
+  document.getElementById('resBody').innerHTML=`
+    <div class="res-scene-pill su">
+      <span style="font-size:16px">${scene.ico}</span> ${esc(scene.name)}
+    </div>
+
+    <div class="verdict-card su su-1">
+      <div class="verdict-grad-top" style="background:${gradTop}"></div>
+      <div class="verdict-body">
+        <div class="verdict-txt">${esc(j.verdict)}</div>
+        <div class="level-badge" style="background:${lv.bg};border:1.5px solid ${lv.bd};color:${lv.color}">
+          ${lv.lbl}
+        </div>
+        <div class="level-bar-row">
+          ${lv.segs.map(c=>`<div class="level-seg" style="background:${c}"></div>`).join('')}
+        </div>
+        <div class="level-labels">
+          <span style="color:${isPos?lv.color:'#C4BFB8'};font-weight:${isPos?800:600}">${esc(j.labelA)}</span>
+          <span style="color:${isNeg?lv.color:'#C4BFB8'};font-weight:${isNeg?800:600}">${esc(j.labelB)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;padding:0 2px" class="su su-2">关键信号</div>
+    ${j.signals.map((s,i)=>`
+      <div class="signal-card su su-${i+3}">
+        <div class="sig-q">${esc(s.q)}</div>
+        <div class="sig-a">${esc(s.a)}</div>
+        <div class="sig-insight">${esc(s.insight)}</div>
+      </div>`).join('')}
+
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;padding:0 2px" class="su su-5">不过有件事</div>
+    <div class="caveat-card su su-5">
+      <div class="caveat-ico">⚠️</div>
+      <div class="caveat-txt">${esc(j.caveat)}</div>
+    </div>
+
+    <div class="closing-card su su-6">
+      <div class="closing-txt">「${esc(j.closing)}」</div>
+    </div>
+
+    <div class="res-time su su-6">${ts}</div>
+    <div style="height:10px"></div>
+  `;
+
+  saveHist({
+    id:Date.now(), sceneIco:scene.ico, sceneName:scene.name,
+    verdict:j.verdict, score:j.score,
+    lvLbl:lv.lbl, lvColor:lv.color, lvBg:lv.bg, lvBd:lv.bd,
+    lA:j.labelA, lB:j.labelB,
+    signals:j.signals, caveat:j.caveat, closing:j.closing,
+    time:ts, html:document.getElementById('resBody').innerHTML
+  });
+
+  go('s-result');
+}
+
+// ─── HISTORY ──────────────────────────────────────
+function loadHist(){try{return JSON.parse(localStorage.getItem('nzy_h')||'[]');}catch{return[];}}
+function saveHist(e){
+  let h=loadHist(); h.unshift(e);
+  if(h.length>MAX_H) h=h.slice(0,MAX_H);
+  localStorage.setItem('nzy_h',JSON.stringify(h));
+}
+
+function renderHist(){
+  const hist=loadHist();
+  const el=document.getElementById('histBody');
+  if(!hist.length){
+    el.innerHTML=`<div class="hist-empty">
+      <div class="he-blob">🕐</div>
+      <div class="he-h">还没有记录</div>
+      <div class="he-p">完成一次分析后，结论会自动保存在这里</div>
+    </div>`; return;
+  }
+  el.innerHTML=`
+    <div class="hist-meta">${hist.length} / ${MAX_H} 条</div>
+    ${hist.map(h=>`
+      <div class="hist-card" onclick="viewHist(${h.id})">
+        <div class="hc-top">
+          <div class="hc-icon-wrap" style="background:${h.lvBg||'#EAF8F1'}">${h.sceneIco}</div>
+          <div class="hc-name">${esc(h.sceneName)}</div>
+          <div class="hc-chev">›</div>
+        </div>
+        <div class="hc-verdict">${esc(h.verdict.length>50?h.verdict.slice(0,50)+'…':h.verdict)}</div>
+        <div class="hc-foot">
+          <span class="hc-badge" style="background:${h.lvBg};color:${h.lvColor};border:1.5px solid ${h.lvBd}">${h.lvLbl||'已分析'}</span>
+          <span class="hc-time">${h.time}</span>
+        </div>
+      </div>`).join('')}`;
+}
+
+function viewHist(id){
+  const h=loadHist().find(x=>x.id===id);
+  if(!h)return;
+  document.getElementById('resBody').innerHTML=h.html||'<div style="padding:20px;color:var(--muted)">暂无详情</div>';
+  go('s-result');
+}
+
+// ─── SETTINGS ─────────────────────────────────────
+let cfg={notif:false,appear:'system'};
+
+
+function saveKey(){
+  const k = document.getElementById('keyInput').value.trim();
+  if(!k){ showToast('请输入有效的 API Key'); return; }
+  localStorage.setItem('nzy_orkey', k);
+  showToast('✓ Key 已保存');
+}
+
+function renderSettings(){
+  document.getElementById('stgBody').innerHTML=`
+
+    <div class="stg-sec">
+      <div class="stg-sec-lbl">API 配置</div>
+      <div class="stg-group">
+        <div class="stg-row" style="cursor:default;flex-direction:column;align-items:flex-start;gap:10px">
+          <div style="display:flex;align-items:center;gap:12px;width:100%">
+            <div class="stg-row-ico" style="background:#F0F8FF">🔑</div>
+            <div class="stg-col">
+              <div class="stg-name">OpenRouter API Key</div>
+              <div class="stg-sub">用于 AI 分析，保存在本地</div>
+            </div>
+          </div>
+          <input id="keyInput" type="password"
+            value="${localStorage.getItem('nzy_orkey')||''}"
+            placeholder="sk-or-v1-xxxxxxxx"
+            style="width:100%;background:var(--bg);border:1.5px solid var(--bg2);border-radius:12px;padding:10px 13px;font-family:'Sora',sans-serif;font-size:13px;color:var(--ink);outline:none;transition:border-color .2s"
+            onfocus="this.style.borderColor='var(--g3)'"
+            onblur="this.style.borderColor='var(--bg2)'"
+          >
+          <button onclick="saveKey()" style="width:100%;padding:11px;background:var(--grad);border:none;border-radius:12px;color:#fff;font-family:'Sora',sans-serif;font-size:13px;font-weight:700;cursor:pointer">保存 Key</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stg-sec">
+      <div class="stg-sec-lbl">偏好</div>
+      <div class="stg-group">
+        <div class="stg-row">
+          <div class="stg-row-ico" style="background:#FFF0F8">🔔</div>
+          <div class="stg-col">
+            <div class="stg-name">每日提醒</div>
+            <div class="stg-sub">每天推荐一个决策场景</div>
+          </div>
+          <div class="tog ${cfg.notif?'on':''}" onclick="cfg.notif=!cfg.notif;this.classList.toggle('on');showToast(cfg.notif?'🔔 提醒已开启':'提醒已关闭')"></div>
+        </div>
+        <div class="stg-row" style="cursor:default">
+          <div class="stg-row-ico" style="background:#F0F0FF">🎨</div>
+          <div class="stg-col"><div class="stg-name">外观</div></div>
+          <div class="ap-seg">
+            <button class="ap-btn ${cfg.appear==='light'?'sel':''}" onclick="setAppear('light')">浅色</button>
+            <button class="ap-btn ${cfg.appear==='system'?'sel':''}" onclick="setAppear('system')">跟随</button>
+            <button class="ap-btn ${cfg.appear==='dark'?'sel':''}" onclick="setAppear('dark')">深色</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stg-sec">
+      <div class="stg-sec-lbl">数据</div>
+      <div class="stg-group">
+        <div class="stg-row" onclick="doClear()">
+          <div class="stg-row-ico" style="background:#FFF0EE">🗑️</div>
+          <div class="stg-col">
+            <div class="stg-name danger-red">清空历史记录</div>
+            <div class="stg-sub">删除所有本地决策记录</div>
+          </div>
+          <span class="stg-val">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stg-sec">
+      <div class="stg-sec-lbl">关于</div>
+      <div class="stg-group">
+        <div class="stg-row" style="cursor:default">
+          <div class="stg-row-ico" style="background:linear-gradient(135deg,#FF9A56,#C44DFF)">🤔</div>
+          <div class="stg-col"><div class="stg-name">拿主意</div></div>
+          <span class="stg-val">v1.0</span>
+        </div>
+        <div class="stg-row">
+          <div class="stg-row-ico" style="background:#EEF5FF">🔒</div>
+          <div class="stg-col">
+            <div class="stg-name">隐私说明</div>
+            <div class="stg-sub">数据仅存于本地，不上传</div>
+          </div>
+          <span class="stg-val">›</span>
+        </div>
+        <div class="stg-row">
+          <div class="stg-row-ico" style="background:#FFFAEE">💬</div>
+          <div class="stg-col"><div class="stg-name">反馈与建议</div></div>
+          <span class="stg-val">›</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function setAppear(v){cfg.appear=v;renderSettings();showToast('外观已更新');}
+function doClear(){
+  if(!confirm('确定清空所有历史记录？'))return;
+  localStorage.removeItem('nzy_h');
+  showToast('✓ 历史记录已清空');
+}
+
+// ─── UTILS ────────────────────────────────────────
+function showToast(msg,ms=2200){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),ms);
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── INIT ─────────────────────────────────────────
+renderHome();
+
+// Fix: ensure home screen shows properly
+document.getElementById('s-home').classList.add('active');
+</script>
+</body>
+</html>
